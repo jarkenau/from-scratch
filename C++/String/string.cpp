@@ -1,8 +1,43 @@
 #include "string.h"
 
-std::ostream& operator<<(std::ostream& os, const String& str){
-    os << str.m_data;
+std::ostream& operator<<(std::ostream& os, const String& rhs){
+    os << rhs.m_data;
     return os;
+}
+
+String operator+(String& lhs, const String& rhs) {
+   lhs += rhs;
+   return lhs;
+}
+
+bool operator==(const String& lhs, const String& rhs){
+    return lhs.m_length == rhs.m_length 
+        && std::equal(lhs.m_data, lhs.m_data + lhs.m_length, rhs.m_data);
+}
+
+String& String::operator+=(const String& rhs){
+    std::size_t total_len = m_length + rhs.length();
+    char* buff = new char[total_len + 1];
+
+    std::copy_n(m_data, m_length, buff);
+    std::copy_n(rhs.c_str(), rhs.length(), buff + m_length);
+    buff[total_len] = '\0';
+
+    delete[] m_data;
+    m_data = buff;
+    m_length = total_len;
+    return *this;
+}
+
+char& String::operator[](std::size_t index){
+    if(index > m_length){
+        throw std::out_of_range("Index out of range");
+    }
+    return m_data[index];
+}
+
+const char& String::operator[](std::size_t index) const {
+    return String::operator[](index);
 }
 
 String::String() : m_length{0}{
@@ -11,7 +46,7 @@ String::String() : m_length{0}{
 }
 
 String::~String(){
-    delete[] m_data;
+    delete[] m_data; // deallocate the array!
     m_length = -1;
 }
 
@@ -34,4 +69,8 @@ String::String(const char* str){
 
 std::size_t String::length() const {
     return m_length;
+}
+
+char* String::c_str() const{
+    return m_data;
 }

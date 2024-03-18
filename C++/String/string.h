@@ -3,7 +3,7 @@
 
 #include <cstring>
 #include <algorithm>
-#include <iostream>
+#include <ostream>
 
 class String {
 public:
@@ -12,7 +12,13 @@ public:
     String(char str);
     String(const char* str);
     std::size_t length() const;
-    friend std::ostream& operator<<(std::ostream& os, const String& str);
+    char* c_str() const;
+    friend std::ostream& operator<<(std::ostream& os, const String& rhs);
+    String& operator+=(const String& rhs);
+    friend String operator+(String& lhs, const String& rhs);
+    friend bool operator==(const String& lhs, const String& rhs);   
+    char& operator[](std::size_t index);
+    const char& operator[](std::size_t index) const;
 private:
    char* m_data;
    std::size_t m_length; 
