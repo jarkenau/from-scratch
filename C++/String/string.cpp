@@ -15,6 +15,11 @@ bool operator==(const String& lhs, const String& rhs){
         && std::equal(lhs.m_data, lhs.m_data + lhs.m_length, rhs.m_data);
 }
 
+void swap(String& lhs, String& rhs) noexcept {
+    std::swap(lhs.m_length, rhs.m_length);
+    std::swap(lhs.m_data, rhs.m_data);
+}
+
 String& String::operator+=(const String& rhs){
     std::size_t total_len = m_length + rhs.length();
     char* buff = new char[total_len + 1];
@@ -38,6 +43,12 @@ char& String::operator[](std::size_t index){
 
 const char& String::operator[](std::size_t index) const {
     return String::operator[](index);
+}
+
+String& String::operator=(String rhs) noexcept {
+    /* using copy-and-swap idiom */
+    swap(*this, rhs);
+    return *this;
 }
 
 String::String() : m_length{0}{
@@ -65,6 +76,17 @@ String::String(const char* str){
     m_data = new char[m_length + 1];
     std::copy_n(str, m_length, m_data);
     m_data[m_length] = '\0';
+}
+
+String::String(const String& rhs) : m_length(rhs.m_length){
+    m_data = new char[rhs.m_length + 1];
+    std::copy_n(rhs.m_data, rhs.m_length, m_data);
+    m_data[rhs.m_length] = '\0';
+}
+
+/* initialize via default constructor, possible since C++11 */
+String::String(String&& rhs) noexcept : String() {
+    swap(*this, rhs);
 }
 
 std::size_t String::length() const {
