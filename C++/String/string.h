@@ -7,6 +7,15 @@
 
 class String {
 public:
+    class iterator {
+        public:
+            iterator(char* ptr) : m_ptr(ptr){};
+            bool operator !=(const iterator& other) const { return m_ptr != other.m_ptr;}
+            iterator operator++(){ ++m_ptr; return *this;}
+            const char& operator*() const {return *m_ptr;}
+        private:
+            char* m_ptr;
+    };
     String();
     ~String() noexcept; // is already noexcept by default
     String(char str);
@@ -29,10 +38,12 @@ public:
     /* Take by value, allowing move construction and exception safety 
     (never enters the function if the copy fails) */
     String& operator=(String rhs) noexcept;
-
 private:
    char* m_data;
    std::size_t m_length; 
+public:
+    iterator begin() const {return iterator(m_data); }
+    iterator end() const {return iterator(m_data + m_length); }
 };
 
 #endif // STRING_H

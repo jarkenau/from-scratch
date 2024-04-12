@@ -1,7 +1,9 @@
 #include "string.h"
 
 std::ostream& operator<<(std::ostream& os, const String& rhs){
-    os << rhs.m_data;
+    for(const char& c : rhs){
+        os << c;
+    }
     return os;
 }
 
