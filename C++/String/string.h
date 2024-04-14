@@ -1,9 +1,9 @@
 #ifndef STRING_H
 #define STRING_H
 
-#include <cstring>
+#include <cstddef>
 #include <algorithm>
-#include <ostream>
+#include <iosfwd>
 
 class String {
 public:
@@ -19,15 +19,15 @@ public:
     String();
     ~String() noexcept; // is already noexcept by default
     String(char str);
+    /* supports nullptr argument, returns empty string */
     String(const char* str);
 
     String(const String& rhs); // copy constructor
     String(String&& rhs) noexcept; // move constructor
 
     std::size_t length() const;
-    char* c_str() const;
+    const char* c_str() const noexcept;
 
-    friend std::ostream& operator<<(std::ostream& os, const String& rhs);
     friend String operator+(String& lhs, const String& rhs);
     friend bool operator==(const String& lhs, const String& rhs);   
     friend void swap(String& lhs, String& rhs) noexcept;
@@ -45,5 +45,7 @@ public:
     iterator begin() const {return iterator(m_data); }
     iterator end() const {return iterator(m_data + m_length); }
 };
+
+std::ostream& operator<<(std::ostream& os, const String& rhs);
 
 #endif // STRING_H

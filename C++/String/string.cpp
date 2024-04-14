@@ -1,9 +1,7 @@
 #include "string.h"
 
 std::ostream& operator<<(std::ostream& os, const String& rhs){
-    for(const char& c : rhs){
-        os << c;
-    }
+    os << rhs.c_str();
     return os;
 }
 
@@ -53,37 +51,31 @@ String& String::operator=(String rhs) noexcept {
     return *this;
 }
 
-String::String() : m_length{0}{
-    m_data = new char[1];
-    m_data[0] = '\0';
-}
+/* initializer list inside an initializer list */
+String::String() : m_length{0}, m_data{new char[1]{}} {}
 
-String::~String(){
-    delete[] m_data; // deallocate the array!
-    m_length = -1;
-}
-
-String::String(char str) : m_length(1){
-    m_data = new char[2];
-    m_data[0] = str;
-    m_data[1] = '\0';
-}
+/* default value for char is \0 */
+String::String(char str) : m_length{1}, m_data{new char[2]{str}} {}
 
 String::String(const char* str){
     if (!str){
-        m_length = -1;
-        m_data = new char[1];
+        m_length = 0;
+        m_data = new char[1]{};
+        return;
     }
-    m_length = strlen(str);
+    m_length = std::strlen(str);
     m_data = new char[m_length + 1];
     std::copy_n(str, m_length, m_data);
     m_data[m_length] = '\0';
 }
 
-String::String(const String& rhs) : m_length(rhs.m_length){
-    m_data = new char[rhs.m_length + 1];
+String::String(const String& rhs) : m_length{rhs.m_length}, m_data{new char[rhs.length() + 1]}{
     std::copy_n(rhs.m_data, rhs.m_length, m_data);
     m_data[rhs.m_length] = '\0';
+}
+String::~String(){
+    delete[] m_data; // deallocate the array!
+    m_length = -1;
 }
 
 /* initialize via default constructor, possible since C++11 */
@@ -95,6 +87,6 @@ std::size_t String::length() const {
     return m_length;
 }
 
-char* String::c_str() const{
+const char* String::c_str() const noexcept {
     return m_data;
 }
