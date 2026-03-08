@@ -2,22 +2,36 @@
 
 #include <iostream>
 
+// Simple action that writes to blackboard
+class WriteAction : public ActionNode {
+public:
+    WriteAction() : ActionNode("Write") {}
+    NodeStatus tick() override {
+        blackboard_->set("test", 123);
+        std::cout << "Wrote 123 to blackboard" << std::endl;
+        return NodeStatus::SUCCESS;
+    }
+};
+
+// Simple action that reads from blackboard
+class ReadAction : public ActionNode {
+public:
+    ReadAction() : ActionNode("Read") {}
+    NodeStatus tick() override {
+        int val = blackboard_->get<int>("test");
+        std::cout << "Read from blackboard: " << val << std::endl;
+        return NodeStatus::SUCCESS;
+    }
+};
+
 int main() {
-    srand(time(0)); // seed for random number generator
     
-    auto sequence = std::make_unique<Sequence>("RobotTask");
-    sequence->addChild(std::make_unique<ActionNode>("OpenGripper"));
-    sequence->addChild(std::make_unique<ActionNode>("MoveToObject"));
-    sequence->addChild(std::make_unique<ActionNode>("CloseGripper"));
-    sequence->addChild(std::make_unique<ActionNode>("LiftObject"));
-    
-    std::cout << "=== Executing Behavior Tree ===" << std::endl;
-    NodeStatus result = sequence->tick();
-    
-    std::cout << "\n=== Final Result: " 
-              << (result == SUCCESS ? "SUCCESS" : 
-                  result == RUNNING ? "RUNNING" : "FAILURE") 
-              << " ===" << std::endl;
+    auto root = std::make_unique<Sequence>("Root Sequence");
+    root->addChild(std::make_unique<WriteAction>());
+    root->addChild(std::make_unique<ReadAction>());
+
+    BehaviourTree tree(std::move(root));
+    tree.tick();
     
     return 0;
 }
