@@ -1,12 +1,8 @@
 # From-Scratch
 
-Implementation of various things using minimal set of dependencies.
+Implement things to understand how they work.
 
 ## C++
 
 - [String Class](./C++/String/)
-
-## Ideas
-
-- Matrix Class 
-- Sudoku Solver
+- [Behavior Tree](./C++/BT/)
