@@ -5,6 +5,11 @@
 #include <algorithm>
 #include <iosfwd>
 
+/**
+ * @brief String class implementation which tries to mimic std::string.
+ * 
+ * Does not use the STL except for std::copy_n and std::equal.
+ */
 class String {
 public:
     class iterator {
@@ -17,13 +22,13 @@ public:
             char* m_ptr;
     };
     String();
-    ~String() noexcept; // is already noexcept by default
+    ~String(); // is noexcept by default, rule of three
     String(char str);
     /* supports nullptr argument, returns empty string */
     String(const char* str);
 
-    String(const String& rhs); // copy constructor
-    String(String&& rhs) noexcept; // move constructor
+    String(const String& rhs); // copy constructor, rule of three
+    String(String&& rhs) noexcept; // move constructor, rule of five
 
     std::size_t length() const;
     const char* c_str() const noexcept;
@@ -33,11 +38,11 @@ public:
     friend void swap(String& lhs, String& rhs) noexcept;
     
     String& operator+=(const String& rhs);
-    char& operator[](std::size_t index);
+    char& operator[](std::size_t index); // must return a reference as it can be put on the left side 
     const char& operator[](std::size_t index) const;
     /* Take by value, allowing move construction and exception safety 
     (never enters the function if the copy fails) */
-    String& operator=(String rhs) noexcept;
+    String& operator=(String rhs) noexcept; // rule of three, rule of five is automatically handled
 private:
    char* m_data;
    std::size_t m_length; 

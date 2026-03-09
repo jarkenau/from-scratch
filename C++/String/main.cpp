@@ -1,6 +1,6 @@
 #include <iostream>
-#include "string.h"
+#include <string/string.h>
 
 int main(){
-    std::cout << String("My String") << std::endl;
+    std::cout << String(nullptr) << std::endl;
 }
