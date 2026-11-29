@@ -1,8 +1,9 @@
 # From-Scratch
 
-Implement things to understand how they work.
+Implement things to understand how they work. NO AI!
 
-## C++
+## Projects
 
-- [String Class](./C++/String/)
-- [Behavior Tree](./C++/BT/)
+- [String Class](./String/)
+- [Behavior Tree](./BT/)
+- [Matmul](./Matmul/)
