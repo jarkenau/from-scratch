@@ -1,16 +1,29 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
-#define N 2
-#define M 3
-#define K 2
+#define N 1024
 
-/* TODO: add GLFOP/s counting */
+double now(){
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return t.tv_sec + t.tv_nsec * 1e-9;
+}
 
-void matmul(const int A[N][M], const int B[M][K], int C[N][K]){
+void rand_arr(int width, int height, float arr[width][height], int max){
+    for(int i = 0; i < width; i++){
+        for(int j = 0; j < height; j++){
+            arr[i][j] = random() % max;
+        }
+    }
+}
+
+/* TODO: try to get closer to numpy, currently ~1.7 GFLOP/s haha */
+void matmul(const float A[N][N], const float B[N][N], float C[N][N]){
   for(int i = 0; i < N; i++){
-    for(int j = 0; j < K; j++){
+    for(int j = 0; j < N; j++){
       C[i][j] = 0;
-      for(int k = 0; k < M; k++){
+      for(int k = 0; k < N; k++){
          C[i][j] += A[i][k] * B[k][j];
       }
     }
@@ -18,14 +31,22 @@ void matmul(const int A[N][M], const int B[M][K], int C[N][K]){
 }
 
 int main(void) {
+
+  srandom(time(NULL));
+
+  static float A[N][N], B[N][N], C[N][N];
+  rand_arr(N, N, A, 100);
+  rand_arr(N, N, B, 100);
   
-  int A[N][M] = { {1, 2, 3}, {4, 5, 6} };
-  int B[M][K] = { {1, 0}, {0, 1}, {1, 1} };
-  int C[N][K];                 
+  volatile float sink;
+  for(int i = 0; i < 30; i++){
+    
+    double t0 = now();
+    matmul(A, B, C);
+    /* stop compiler from removing the loop */
+    sink =  C[i % N][i % N];
+    double t1 = now();
 
-  matmul(A, B, C);
-
-  for (int i = 0; i < N; i++){
-    printf("%d %d\n", C[i][0], C[i][1]);
+    printf("%.2f GFLOP/s\n", 2.0 * N*N*N / (t1 - t0) / 1e9);
   }
 }
