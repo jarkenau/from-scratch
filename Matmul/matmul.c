@@ -3,6 +3,7 @@
 #include <time.h>
 
 #define N 1024
+#define M 2028
 
 double now(){
   struct timespec t;
@@ -18,12 +19,12 @@ void rand_arr(int width, int height, float arr[width][height], int max){
     }
 }
 
-/* TODO: try to get closer to numpy, currently ~1.7 GFLOP/s haha */
-void matmul(const float A[N][N], const float B[N][N], float C[N][N]){
+/* TODO: try to get closer toM numpy, currently ~1.7 GFLOP/s haha */
+void matmul(const float A[N][M], const float B[M][N], float C[N][N]){
   for(int i = 0; i < N; i++){
     for(int j = 0; j < N; j++){
       C[i][j] = 0;
-      for(int k = 0; k < N; k++){
+      for(int k = 0; k < M; k++){
          C[i][j] += A[i][k] * B[k][j];
       }
     }
@@ -34,9 +35,9 @@ int main(void) {
 
   srandom(time(NULL));
 
-  static float A[N][N], B[N][N], C[N][N];
-  rand_arr(N, N, A, 100);
-  rand_arr(N, N, B, 100);
+  static float A[N][M], B[M][N], C[N][N];
+  rand_arr(N, M, A, 100);
+  rand_arr(M, N, B, 100);
   
   volatile float sink;
   for(int i = 0; i < 30; i++){
@@ -44,9 +45,9 @@ int main(void) {
     double t0 = now();
     matmul(A, B, C);
     /* stop compiler from removing the loop */
-    sink =  C[i % N][i % N];
+    sink =  C[i % N][i % M];
     double t1 = now();
 
-    printf("%.2f GFLOP/s\n", 2.0 * N*N*N / (t1 - t0) / 1e9);
+    printf("%.2f GFLOP/s\n", 2.0 * N*N*M / (t1 - t0) / 1e9);
   }
 }
