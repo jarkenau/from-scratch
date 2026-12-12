@@ -19,16 +19,17 @@ void rand_arr(int width, int height, float arr[width][height], int max){
     }
 }
 
-/* TODO: try to get closer toM numpy, currently ~1.7 GFLOP/s haha */
+/* Currently ~24 GFLOP/s */
 void matmul(const float A[N][M], const float B[M][N], float C[N][N]){
   for(int i = 0; i < N; i++){
-    for(int j = 0; j < N; j++){
-      C[i][j] = 0;
-      for(int k = 0; k < M; k++){
-         C[i][j] += A[i][k] * B[k][j];
-      }
+    for(int j= 0; j < N; j++) C[i][j] = 0;
+    for(int k = 0; k < M; k++){
+      float a = A[i][k];
+      for(int j = 0; j < N; j++){
+        C[i][j] += a * B[k][j];
     }
-  } 
+    }
+  }
 }
 
 int main(void) {
