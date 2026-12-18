@@ -19,14 +19,30 @@ void rand_arr(int width, int height, float arr[width][height], int max){
     }
 }
 
-/* Currently ~24 GFLOP/s */
-void matmul(const float A[N][M], const float B[M][N], float C[N][N]){
+/* ~1.6 GFLOPS*/
+void matmul_naive(const float A[N][M], const float B[M][N], float C[N][N]){
+    for(int i = 0; i < N; i++){
+        for(int j = 0; j < N; j++){
+            /* do the accumulation in a register */
+            float tmp = 0;
+            for(int k = 0; k < M; k++){
+                tmp += A[i][k] * B[k][j];
+            }
+            C[i][j] = tmp;
+        }
+
+    }
+
+}
+
+/* ~24 GFLOP/s */
+void matmul_cache_aware(const float A[N][M], const float B[M][N], float C[N][N]){
   for(int i = 0; i < N; i++){
     for(int j= 0; j < N; j++) C[i][j] = 0;
     for(int k = 0; k < M; k++){
       float a = A[i][k];
-      for(int j = 0; j < N; j++){
-        C[i][j] += a * B[k][j];
+      for(int u = 0; u < N; u++){
+        C[i][u] += a * B[k][u];
     }
     }
   }
@@ -44,7 +60,7 @@ int main(void) {
   for(int i = 0; i < 30; i++){
     
     double t0 = now();
-    matmul(A, B, C);
+    matmul_naive(A, B, C);
     /* stop compiler from removing the loop */
     sink =  C[i % N][i % M];
     double t1 = now();
