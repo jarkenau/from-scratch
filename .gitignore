@@ -43,3 +43,7 @@ build/
 # Python
 venv/
 __pycache__/
+
+# uv
+.venv/
+uv.lock
